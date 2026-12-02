@@ -7,7 +7,9 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "screenshots": "playwright test -c screenshots/playwright.config.ts",
+    "screenshots:apply": "cp -r screenshots/out/. src/assets/"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.36.0",
@@ -17,5 +19,8 @@
     "rehype-external-links": "^3.0.0",
     "sharp": "^0.34.2",
     "tailwindcss": "^4.1.14"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1"
   }
 }
