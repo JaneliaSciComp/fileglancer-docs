@@ -1,6 +1,6 @@
 ---
 title: Creating Views
-description: Build Views from your datasets, edit them in the embedded Neuroglancer viewer, and share them with collaborators.
+description: Build Views from your datasets, edit them in the embedded Neuroglancer viewer, keep versions with snapshots, and share them with collaborators.
 ---
 
 import { Steps } from "@astrojs/starlight/components";
@@ -21,14 +21,35 @@ import externalSharingPrefsDark from "@assets/base-images/neuroglancer-external-
   style="width: 150px; float: right; margin: 0 0 1rem 1rem;"
 />
 
-A View is a saved Neuroglancer scene: the datasets it shows, plus the layer colors, visibility, zoom level, and camera position. You build a View from datasets in the file browser, open it in a Neuroglancer viewer inside Fileglancer, and share it with a link. When you edit and save a View, everyone with its link sees the new version.
+A View is a saved Neuroglancer scene: the datasets it shows, plus the layer colors, visibility, zoom level, and camera position. You build a View from datasets in the file browser, open it in a Neuroglancer viewer inside Fileglancer, and share it with a link. Fileglancer saves a View automatically as you work, so everyone with its link sees your latest changes. To keep a version that doesn't change, take a snapshot.
 
 ## What are Views?
 
 - **Built from your files**: Pick datasets in the file browser, including datasets in public cloud buckets. Fileglancer creates the Data Links and the Neuroglancer layers for you.
 - **Opened in Fileglancer**: Views open in a Neuroglancer viewer embedded in Fileglancer.
-- **Editable**: Change the View in the viewer, add or remove datasets, and save. The link stays the same.
+- **Saved automatically**: Change the View in the viewer, or add or remove datasets. Fileglancer saves your changes as you work, and the link stays the same.
+- **Versioned with snapshots**: A snapshot is a named, frozen copy of a View. Each snapshot has its own link.
 - **Shareable**: Each View has a link that you can send to collaborators.
+
+## Views and snapshots
+
+A View is live. A snapshot is frozen. Which one a collaborator sees depends on the link you send:
+
+| Link | Shows | Changes when you edit the View |
+| --- | --- | --- |
+| View link | Your latest saved changes | Yes |
+| Snapshot link | The View as it was when you took the snapshot | No |
+
+Snapshots also decide how long Fileglancer keeps a View:
+
+- **A View with at least one snapshot** is kept until you delete it.
+- **A View with no snapshots** is a scratch View. Fileglancer deletes a scratch View 30 days after its last change. To keep a scratch View, take a snapshot of it.
+
+Whether a View starts with a snapshot depends on how you create it. A View that you create from the Layer Cart gets a first snapshot, so it's kept from the start. A View that you open from a dataset's **Neuroglancer View** button starts as a scratch View.
+
+:::note
+Views that you saved before Fileglancer had snapshots each have one snapshot, named "Saved" with the date of the last save. None of them are scratch Views.
+:::
 
 ## Before you start
 
@@ -80,7 +101,7 @@ Replace the default name, "New View", with a name that describes the View.
 If Fileglancer needs to create Data Links and the automatic data link setting isn't enabled, the dialog asks you to confirm. The dialog will also show an informational warning if the cart has datasets with mismatched dimensions.
 
 4. **Click "Create"**<br/>
-The View opens in the Neuroglancer viewer, and the cart is emptied.
+The View opens in the Neuroglancer viewer, and the cart is emptied. Fileglancer takes a first snapshot of the View, named "Created" with today's date, so the View is kept.
 </Steps>
 
 :::note
@@ -89,18 +110,24 @@ If a View has more than four layers, the layers after the fourth start archived,
 
 ### Create a View from one dataset
 
-On the preview panel of a Zarr or OME-Zarr dataset, click **Neuroglancer View** under the image thumbnail. Name the View, confirm any Data Link prompt, and click **Create**. The View opens in the Neuroglancer viewer.
+On the preview panel of a Zarr or OME-Zarr dataset, click **Neuroglancer View** under the image thumbnail and confirm any Data Link prompt. The View opens in the Neuroglancer viewer in a new browser tab, named after the dataset.
+
+A View that you create this way is a scratch View. Its link works for anyone you send it to, but Fileglancer deletes the View 30 days after its last change. To keep it, take a snapshot (see [Take a snapshot](#take-a-snapshot)).
 
 To make this button open the dataset in a standalone Neuroglancer tab instead, change the **Neuroglancer** setting on the **Preferences** page (see [Neuroglancer preferences](#neuroglancer-preferences)).
 
 ## Open a View
 
-Click **Views** in the top navigation bar to see the Views you own. To open one, select **Open View** from the row's actions menu.
+Click **Views** in the top navigation bar to see the Views you own. The **Views** tab lists the Views that have snapshots, and the **Scratch** tab lists your scratch Views. To open a View, select **Open View** from the row's actions menu.
 
 You can also open a View from the **Properties** panel on the Browse page. When a dataset is part of any of your Views, the panel lists them under **Appears in N Views**. Click a name to open the View.
 
+If you own the View, the viewer toolbar shows the save status: "Saving…", then "Saved". It also has the **Undo session changes** button (see [Undo your changes](#undo-your-changes)).
+
 The viewer toolbar has these buttons:
 
+- **Take snapshot** (camera icon): Saves the View's current state as a new snapshot. Only the View's owner sees this button.
+- **Snapshots** (clock icon): Opens the sidebar on the **Snapshots** tab, for restoring, sharing, renaming, and deleting snapshots. Only the View's owner sees this button.
 - **Add data**: Opens the sidebar on the **Add data** tab, for adding datasets. Only the View's owner sees this button.
 - **View and edit data sources** (info icon): Opens the sidebar on the **Sources** tab, for showing, hiding, and removing datasets and channels. Only the View's owner sees this button.
 - **Copy link to share**: Copies the View's link to your clipboard.
@@ -118,23 +145,25 @@ alt="Screenshot of the embedded Neuroglancer in Fileglancer. At the top of the s
 
 ## Edit a View
 
-Only the owner of a View can edit it. Other people who open the View can explore it, but they can't save changes.
+Only the owner of a View can edit it. Other people who open the View can explore it, but their changes aren't saved.
 
-### Change and save the View
+### Change the View
 
-<Steps>
-1. **Make changes in Neuroglancer**<br/>
-Adjust the View in the viewer: change colors or contrast, show or hide layers, move the camera, or change the layout. When you have unsaved changes, the **Save** button in the toolbar becomes available.
+Adjust the View in the viewer: change colors or contrast, show or hide layers, move the camera, or change the layout. There is no Save button. Fileglancer saves each change a moment after you make it, and the toolbar shows "Saving…", then "Saved". Anyone who opens or reloads the View's link sees the saved changes.
 
-2. **Click "Save"**<br/>
-Saving updates the View for everyone with its link. To go back to the last saved version instead, click **Discard**.
-</Steps>
+If a save fails, the toolbar shows "Couldn't save" with the reason. Fileglancer tries again the next time you change the View.
 
-If you try to leave the viewer with unsaved changes, Fileglancer asks whether to **Save and continue**, **Continue without saving**, or **Cancel**. Copying the link, downloading the JSON, and opening the View in Neuroglancer ask the same question, because they use the saved View.
+Automatic saving needs a Neuroglancer that your Fileglancer deployment serves from its own site. Without one, the toolbar shows a message instead of the save status, and the description on the Views page doesn't mention saving (see [Editing isn't available](#editing-isnt-available)).
 
-:::caution
-The browser's back and forward buttons leave the viewer without asking. Save your changes before you use them.
-:::
+Moving the camera counts as a change, so a View's link always shows where you last looked. To hold a View still, take a snapshot and share the snapshot's link (see [Snapshots](#snapshots)).
+
+### Undo your changes
+
+To put the View back to the state it had when you opened it in this browser tab, click **Undo session changes** in the toolbar. Fileglancer then saves that state. Undo goes back only as far as the moment you opened the tab. To go back further, restore a snapshot (see [Restore a snapshot](#restore-a-snapshot)).
+
+### The View changed elsewhere
+
+If a banner above the viewer shows "This View changed elsewhere. Reload to see the latest version.", something else changed the View while this tab was open. For example, you edited the View in a second tab, or removed datasets from it on the Views page. The tab stops saving, so that it doesn't overwrite the newer version. Click **Reload** to load the latest version. Changes that you made in this tab after the View changed elsewhere are lost.
 
 ### Rename the View
 
@@ -153,19 +182,16 @@ On the **Add data** tab, browse to the folder that holds your datasets, or type 
 Fileglancer checks each dataset and warns you about any that can't load as a Neuroglancer layer, or whose dimensions differ from the View's first layer.
 
 4. **Click "Add N to this View"**<br/>
-If Fileglancer needs to create Data Links, confirm the prompt. The new layers appear in the viewer.
-
-5. **Click "Save"**<br/>
-Added datasets aren't part of the View until you save.
+If Fileglancer needs to create Data Links, confirm the prompt. The new layers appear in the viewer, and Fileglancer saves them with the View.
 </Steps>
 
 ### Show, hide, or remove datasets and channels
 
 To open the **Sources** tab, click the info icon (**View and edit data sources**) in the viewer toolbar. You can also switch to it from the **Add data** tab of the sidebar.
 
-To remove a dataset in the viewer, click the remove icon next to the dataset on the **Sources** tab. Then click **Save**.
+To remove a dataset in the viewer, click the remove icon next to the dataset on the **Sources** tab.
 
-To show or hide a channel of a multichannel dataset, expand the dataset on the **Sources** tab. The list includes every channel in the dataset, including channels that aren't in the View yet. Check a channel to show it, or to add it to the View. Uncheck a channel to hide it; checking it again brings it back with its settings. Then click **Save**. To expand every dataset at once, click **Expand all**.
+To show or hide a channel of a multichannel dataset, expand the dataset on the **Sources** tab. The list includes every channel in the dataset, including channels that aren't in the View yet. Check a channel to show it, or to add it to the View. Uncheck a channel to hide it; checking it again brings it back with its settings. To expand every dataset at once, click **Expand all**.
 
 To remove datasets from the Views page:
 
@@ -177,24 +203,71 @@ From the actions menu on the View's row.
 Removing a dataset removes all of its layers from the View. The data itself isn't affected.
 
 3. **Click "Remove"**<br/>
-The change takes effect right away.
+The change takes effect right away. The View's snapshots keep the datasets they had.
 </Steps>
 
 ### Editing isn't available
 
-If the viewer toolbar shows "Editing isn't available with this Neuroglancer deployment", Fileglancer can't read the viewer's state, so you can view the View but not edit it. This happens when your Fileglancer deployment serves Neuroglancer from a different site. Contact your Fileglancer administrator.
+If the viewer toolbar shows "Editing isn't available with this Neuroglancer deployment", Fileglancer can't read the viewer's state, so changes that you make in the viewer aren't saved. You can still take, restore, and manage snapshots. This happens when your Fileglancer deployment serves Neuroglancer from a different site. Contact your Fileglancer administrator.
+
+## Snapshots
+
+A snapshot is a named, frozen copy of a View: its datasets, layer settings, and camera position at the moment you took it. Use snapshots to keep a version of a View, to share a link that doesn't change, and to return to an earlier version. Only the View's owner can take and manage snapshots.
+
+### Take a snapshot
+
+Click **Take snapshot** (camera icon) in the viewer toolbar. Fileglancer saves the View's current state as a snapshot named "Snapshot" with the date and time, and opens the **Snapshots** tab of the sidebar.
+
+Taking a snapshot of a scratch View keeps the View. It moves from the **Scratch** tab to the **Views** tab of the Views page.
+
+### Manage snapshots
+
+To open the **Snapshots** tab, click **Snapshots** (clock icon) in the viewer toolbar. The tab lists the View's snapshots, newest first. For each snapshot you can:
+
+- **Rename it**: Click the pencil icon next to the name, type the new name, and press Enter. You can also select **Rename** from the snapshot's actions menu.
+- **Copy its link**: Select **Copy link** from the actions menu.
+- **Restore it**: Select **Restore** from the actions menu (see [Restore a snapshot](#restore-a-snapshot)).
+- **Delete it**: Click the trash icon and confirm. The snapshot's link stops working. The View itself isn't affected.
+
+If you delete a View's last snapshot, the View becomes a scratch View, and Fileglancer deletes it 30 days after its last change.
+
+A snapshot marked "Broken" uses a dataset whose Data Link was deleted. See [Fix broken sources](#fix-broken-sources).
+
+### Restore a snapshot
+
+Restoring a snapshot replaces the View's current state with the snapshot's.
+
+<Steps>
+1. **Keep the current state, if you need it**<br/>
+Click **Take snapshot** first. Otherwise, restoring discards the View's current state.
+
+2. **Select "Restore"**<br/>
+From the snapshot's actions menu on the **Snapshots** tab.
+
+3. **Click "Restore"**<br/>
+The viewer shows the restored state, and the View's link now shows it too. The snapshot stays in the list.
+</Steps>
+
+### Open a snapshot
+
+A snapshot's link opens the snapshot in the Fileglancer viewer, with a banner that names it. Anyone who opens the link can explore the snapshot, but nothing they do there changes the snapshot or the View.
+
+If you own the View, the banner also has an **Open live View** link. Other people don't get this link: a snapshot link doesn't give access to the live View.
 
 ## Share a View
 
 <Steps>
-1. **Copy the View's link**<br/>
-In the viewer, click **Copy link to share**. On the Views page, you can also select **Copy View link to share** from the row's actions menu.
+1. **Choose which link to share**<br/>
+Share the View's link when collaborators should always see your latest changes. Share a snapshot's link when they should see one fixed version, for example the scene behind a figure.
 
-2. **Send the link**<br/>
-Collaborators who open the link see the View in the Fileglancer viewer. They need to sign in to Fileglancer.
+2. **Copy the link**<br/>
+For the View's link, click **Copy link to share** in the viewer. On the Views page, you can also select **Copy View link to share** from the row's actions menu. For a snapshot's link, select **Copy link** from the snapshot's actions menu on the **Snapshots** tab.
+
+3. **Send the link**<br/>
+Collaborators who open the link see the View or snapshot in the Fileglancer viewer. They need to sign in to Fileglancer.
 </Steps>
 
-To share a View with someone on your network who doesn't use Fileglancer, download its JSON state with **Download JSON**, or open it with **Open in Neuroglancer** and share that Neuroglancer URL. For collaborators outside your network, see [Share with external collaborators](#share-with-external-collaborators).
+To share a View with someone on your network who doesn't use Fileglancer, download its JSON state with **Download JSON**, or open it with **Open in Neuroglancer** and share that Neuroglancer URL. Both use the View's current state. For collaborators outside your network, see [Share with external collaborators](#share-with-external-collaborators).
 
 ### Share with external collaborators
 
@@ -234,15 +307,24 @@ The base URL settings appear only when your Fileglancer deployment offers both a
 
 ## Manage your Views
 
-The Views page lists the Views you own. The table shows:
+The Views page lists the Views you own, on two tabs:
+
+- **Views**: Views with at least one snapshot. Fileglancer keeps them until you delete them.
+- **Scratch**: Views with no snapshots. Fileglancer deletes each one 30 days after its last change.
+
+Each tab shows the number of Views it holds. The table shows:
 
 - **Name**: The name of the View.
 - **Datasets**: The number of datasets in the View.
 - **Sources**: The path of each dataset in the View. A warning icon marks a dataset that can't load as a Neuroglancer layer, or whose Data Link was deleted.
-- **Updated**: When the View was last saved.
+- **Snapshots** (**Views** tab): The number of snapshots the View has.
+- **Updated** (**Views** tab): When the View last changed.
+- **Expires** (**Scratch** tab): When Fileglancer deletes the View. Changing the View moves this date to 30 days after the change.
 - **Actions**: Open View, Copy View link to share, Download JSON state, Rename, Remove datasets, and Delete.
 
-To delete a View, select **Delete** from the actions menu and confirm. The View's link stops working. Its Data Links and data aren't affected.
+To keep a scratch View, open it and take a snapshot. You manage snapshots in the viewer, not on the Views page.
+
+To delete a View, select **Delete** from the actions menu and confirm. The View's link and its snapshots' links stop working. Its Data Links and data aren't affected.
 
 <StyledImage
 lightSrc={viewsPageLight}
@@ -252,21 +334,36 @@ alt="A screenshot of the Views page in Fileglancer. The page features a table sh
 
 ## Fix broken sources
 
-A View loads each dataset through a Data Link. If you delete a Data Link that a View uses, that dataset can't load in the View. Fileglancer warns you before you delete a Data Link that any of your Views use.
+A View loads each dataset through a Data Link. If you delete a Data Link that a View uses, that dataset can't load in the View or in its snapshots. Fileglancer warns you before you delete a Data Link that any of your Views or their snapshots use.
 
 To fix a broken source, do one of the following:
 
 - **Create a new Data Link for the dataset**: Fileglancer relinks your broken Views on that dataset automatically and shows "Relinked N broken View(s)".
 - **Relink from the Views page**: In the **Sources** column, click **Relink** next to the broken source. If you already have another Data Link for the dataset, Fileglancer uses it. Otherwise, it offers to create one.
-- **Relink from the viewer**: When you open a View with broken sources, a banner lists them with a **Relink** button. Save or discard any unsaved changes first.
+- **Relink from the viewer**: When you open a View with broken sources, a banner lists them with a **Relink** button.
+
+Relinking a View also repairs its snapshots. A repaired snapshot shows what it showed before.
 
 If Fileglancer can't relink a source, you can remove it from the View, or recreate the View.
 
 ## Troubleshooting
 
-### A View shows "View not found"
+### A link shows "This View doesn't exist"
 
-The View was deleted, or the link was copied incorrectly. Ask the View's owner for a new link.
+The View was deleted, it was a scratch View that expired, or the link was copied incorrectly. Ask the View's owner for a new link.
+
+### A link shows "This snapshot doesn't exist"
+
+The snapshot or its View was deleted, or the link was copied incorrectly. Ask the View's owner for a new link.
+
+### A View is missing from the Views page
+
+- Check the **Scratch** tab. A View with no snapshots is listed there.
+- A scratch View is deleted 30 days after its last change. You can't recover a deleted View. Create it again, and take a snapshot to keep it.
+
+### A banner shows "This View changed elsewhere"
+
+The View changed in another tab or on the Views page while this tab was open. Click **Reload**. See [The View changed elsewhere](#the-view-changed-elsewhere).
 
 ### A dataset doesn't appear as a layer
 
@@ -291,9 +388,11 @@ Views replace Neuroglancer Short Links. Existing short links still work, and the
 
 - **Use descriptive names**: A clear name helps you and your collaborators find the View later.
 - **Check dimensions first**: Put the dataset whose dimensions you want the View to use first in the cart.
-- **Save before you share**: Collaborators see the last saved version of the View.
+- **Take a snapshot to keep a View**: A View with no snapshots is deleted 30 days after its last change.
+- **Share a snapshot's link for a fixed version**: A View's link follows your latest changes, including camera moves. A snapshot's link doesn't change.
+- **Name your snapshots**: Replace the default date and time with a name that says what the snapshot is for.
 - **Keep Data Links**: Views depend on Data Links. Before you delete a Data Link, check which Views use it.
-- **Clean up old Views**: Delete Views you no longer need from the Views page.
+- **Clean up old Views**: Delete Views you no longer need from the Views page. Scratch Views clean themselves up.
 
 ## Related features
 
