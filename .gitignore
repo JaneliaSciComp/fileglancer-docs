@@ -23,3 +23,7 @@ pnpm-debug.log*
 # claude-related
 old-agents/
 .playwright-mcp/
+
+# docs screenshot runs
+screenshots/out/
+screenshots/.results/
